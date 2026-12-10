@@ -16,7 +16,7 @@ Before changes, the two ingestion test files contained no tests. Root collection
 | Docker | Ingestion, processing and Airflow images built. The ingestion image validated the cached January files. A local-only CLI smoke run reconciled two synthetic records and skipped cloud stages. Airflow passed its health check with zero DAG import errors. |
 | Dependency audit | No known vulnerabilities reported for the resolved pipeline requirements by pip-audit. |
 | GitHub Actions workflow | Passed local actionlint syntax and workflow checks. No GitHub remote is configured. |
-| Secret scan | Gitleaks found no leaks in the first two local commits. |
+| Secret scan | Gitleaks found no leaks in the scanned local Git history. |
 | Power BI boundary file | 263 unique official shape keys matched the TLC lookup. Lookup IDs 264 and 265 have no polygons. |
 
 The ingestion suite covers dynamic names, successful streaming, cache reuse, 429 and 503 with Retry-After, retry exhaustion, 404, interruption cleanup and recovery, corrupt cache repair, cache checksum validation, reference key failures, GCS integrity and conditional writes, and nonzero pipeline exit behavior. Warehouse unit tests check conflict recovery, terminal failure retry and dry-run rejection.

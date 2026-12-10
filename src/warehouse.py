@@ -18,19 +18,6 @@ from .spark_processing import FLAG_COLUMNS
 
 logger = logging.getLogger(__name__)
 LOCATION = "us-east1"
-MONEY_FIELDS = (
-    "fare_amount",
-    "extra",
-    "mta_tax",
-    "tip_amount",
-    "tolls_amount",
-    "improvement_surcharge",
-    "total_amount",
-    "congestion_surcharge",
-    "airport_fee",
-    "cbd_congestion_fee",
-    "charge_less_recorded_tip",
-)
 
 
 def schema(fields):

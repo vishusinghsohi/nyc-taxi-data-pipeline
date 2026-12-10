@@ -18,7 +18,7 @@ The Windows host had 12 logical CPUs and 7.72 GiB of RAM. Docker Desktop reporte
 | January Gold benchmark | 4,137,458 bytes estimated, 41,943,040 bytes billed, 1.368 s execution |
 | February Airflow dbt Core, Core tests and Gold stages | 67.409 s, 42.397 s, 50.918 s |
 | February Gold benchmark | 3,937,206 bytes estimated, 41,943,040 bytes billed, 1.032 s execution |
-| February elapsed time from successful config initialization through report generation | 660.361 s |
+| February elapsed time from successful config initialization to the report timestamp | 660.361 s |
 | February Airflow DAG elapsed time including first-attempt failure, retry delay and scheduler overhead | 1,026.477 s |
 
 January wrote 408,507,348 bytes and February wrote 414,210,902 bytes of trip Parquet, each across 12 shards. Both also produced small audit, quarantine and reference files. The verified data occupies about 0.86 GiB in GCS Bronze and Silver, and BigQuery table metadata reported 6.11 GiB. January stages were interrupted across sessions while debugging. The original January run ID therefore has elapsed wall time that includes the gaps between attempts. Neither cache inspection nor verification of an existing Bronze object required a full transfer. Spark event logs support follow-up stage analysis, and CPU time sums the activity of its JVM threads.
