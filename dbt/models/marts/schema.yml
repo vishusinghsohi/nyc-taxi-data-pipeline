@@ -1,0 +1,26 @@
+version: 2
+models:
+  - name: mart_hourly_demand
+    description: "Trip records by NYC pickup date, wall-clock hour and pickup zone."
+  - name: mart_daily_performance
+    description: "Additive fare, charge, tip, distance, duration and passenger measures with metric-specific counts."
+  - name: mart_monthly_demand
+    description: "Monthly demand-eligible recorded trip totals."
+  - name: mart_zone_demand
+    description: "Recorded trips by pickup or drop-off zone and pickup date. Each trip contributes once to each role."
+  - name: mart_zone_revenue
+    description: "Recorded monetary sums by pickup date and zone, including signed corrections."
+  - name: mart_payment_analysis
+    description: "Recorded trips and monetary sums by pickup date, zone and payment code."
+  - name: mart_borough_demand
+    description: "Recorded trips by borough and zone role."
+  - name: mart_weekday_weekend
+    description: "Volume and observed date denominators by zone and day type."
+  - name: mart_peak_hour
+    description: "Ranked wall-clock hours by recorded trip volume in the source month."
+  - name: mart_origin_destination
+    description: "Recorded trips by pickup date and ordered origin/destination zone pair."
+  - name: mart_trip_patterns
+    description: "Duration and distance bands plus an Unusable bin for ineligible values."
+  - name: mart_data_quality
+    description: "Rule counts, Spark metrics and latest successful orchestration run by source month."

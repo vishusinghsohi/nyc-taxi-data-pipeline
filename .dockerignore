@@ -1,0 +1,8 @@
+**
+!src/
+!src/*.py
+!requirements-docker.txt
+!requirements-pipeline.txt
+!Dockerfile
+!docker/
+!docker/Dockerfile.airflow

@@ -1,0 +1,60 @@
+// Create each measure separately in Power BI. Assign currency and decimal formats described in the guide.
+Recorded Trips = SUM(Performance[recorded_trips])
+
+Recorded Charges = SUM(Performance[recorded_charges])
+
+Recorded Fares = SUM(Performance[recorded_fares])
+
+Average Fare = DIVIDE([Recorded Fares], SUM(Performance[fare_records]))
+
+Average Distance (mi) = DIVIDE(SUM(Performance[eligible_distance_miles]), SUM(Performance[distance_records]))
+
+Average Duration (min) = DIVIDE(SUM(Performance[eligible_duration_minutes]), SUM(Performance[duration_records]))
+
+Average Reported Passengers = DIVIDE(SUM(Performance[recorded_passengers]), SUM(Performance[passenger_count_records]))
+
+Recorded Tips = SUM(Performance[recorded_tips])
+
+Credit Card Recorded Tips = CALCULATE([Recorded Tips], KEEPFILTERS(Payment[payment_key] = 1))
+
+Charges Less Recorded Tips = SUM(Performance[charges_less_recorded_tip])
+
+Negative Fare Records = SUM(Performance[negative_fare_records])
+
+Hourly Recorded Trips = SUM(Hourly[recorded_trips])
+
+Trips per Observed Day = DIVIDE([Hourly Recorded Trips], DISTINCTCOUNT(Hourly[pickup_date]))
+
+Peak Hour =
+VAR Peak =
+    TOPN(1, ADDCOLUMNS(ALLSELECTED('Time'), "@Trips", [Hourly Recorded Trips]), [@Trips], DESC, 'Time'[time_key], ASC)
+RETURN
+    IF(NOT ISBLANK([Hourly Recorded Trips]), MAXX(Peak, 'Time'[hour_label]))
+
+Zone Recorded Trips = SUM(ZoneDemand[recorded_trips])
+
+Pickup Trips = CALCULATE([Zone Recorded Trips], KEEPFILTERS(ZoneDemand[zone_role] = "Pickup"))
+
+Drop-off Trips = CALCULATE([Zone Recorded Trips], KEEPFILTERS(ZoneDemand[zone_role] = "Drop-off"))
+
+Route Recorded Trips = SUM(Routes[recorded_trips])
+
+Pattern Recorded Trips = SUM(Patterns[recorded_trips])
+
+Processed Records = SUM(Quality[records])
+
+Flagged Records = SUM(Quality[is_flagged])
+
+Unflagged Records = SUM(Quality[unflagged])
+
+Quarantined Records = SUM(Quality[is_quarantined])
+
+Flagged Record Share = DIVIDE([Flagged Records], [Processed Records])
+
+Rule Violations = SUM(QualityRules[rule_violations])
+
+Missing Passenger Count = SUM(Quality[missing_passenger_count])
+
+Pipeline Seconds = SUM(Quality[execution_seconds])
+
+Latest Successful Run (UTC) = MAX(Quality[latest_successful_refresh])

@@ -1,0 +1,24 @@
+x-adc: &adc
+  type: bind
+  source: ${TAXI_ADC_FILE:?Point TAXI_ADC_FILE at an existing external Application Default Credentials file}
+  target: /run/taxi-adc.json
+  read_only: true
+  bind:
+    create_host_path: false
+
+services:
+  ingestion:
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/taxi-adc.json
+    volumes:
+      - *adc
+  processing:
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/taxi-adc.json
+    volumes:
+      - *adc
+  airflow:
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/taxi-adc.json
+    volumes:
+      - *adc

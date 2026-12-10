@@ -1,0 +1,31 @@
+{
+  "name": "NYC Taxi Demand Intelligence",
+  "dataColors": [
+    "#126B61",
+    "#1C4D70",
+    "#D78B24",
+    "#895996",
+    "#774C31",
+    "#4F8F88"
+  ],
+  "background": "#F3F6F7",
+  "foreground": "#172D3B",
+  "tableAccent": "#126B61",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 15,
+      "color": "#172D3B"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#243D47"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 29,
+      "color": "#126B61"
+    }
+  }
+}

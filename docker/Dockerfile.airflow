@@ -1,0 +1,10 @@
+FROM taxi_processing AS pipeline
+FROM apache/airflow:slim-3.4.0-python3.12@sha256:2d3e42b9de0eca948b9a869817068fedcb8a8eac9827b1e6215de3329d59335f
+USER root
+COPY --from=pipeline /opt/java/openjdk /opt/java/openjdk
+COPY --from=pipeline /opt/taxi /opt/taxi
+COPY --from=pipeline /opt/gcs-connector.jar /opt/gcs-connector.jar
+COPY --chown=airflow:root src/ /app/src/
+ENV JAVA_HOME=/opt/java/openjdk TAXI_GCS_CONNECTOR=/opt/gcs-connector.jar
+WORKDIR /app
+USER airflow

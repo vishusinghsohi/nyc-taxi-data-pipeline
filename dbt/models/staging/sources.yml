@@ -1,0 +1,19 @@
+version: 2
+sources:
+  - name: silver
+    schema: "{{ target.schema }}_staging"
+    description: Committed Silver Parquet loaded into monthly partitions.
+    tables:
+      - name: silver_trips
+        description: Every physical TLC trip record with lineage and quality flags.
+      - name: taxi_zones
+        description: Immutable official TLC zone lookup.
+  - name: audit
+    schema: "{{ target.schema }}_audit"
+    tables:
+      - name: silver_quality
+        description: Reconciled counts and Spark metrics for each source month.
+      - name: silver_quarantine
+        description: Compact references and flags for records that need further review.
+      - name: pipeline_runs
+        description: Successful pipeline runs with stage timings and BigQuery job evidence.

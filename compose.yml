@@ -1,0 +1,97 @@
+x-pipeline-env: &pipeline-env
+  TAXI_GCP_PROJECT: ${TAXI_GCP_PROJECT:-nyc-taxi-data-pipeline-515708}
+  TAXI_GCS_BUCKET: ${TAXI_GCS_BUCKET:-nyc-taxi-data-lake-515708}
+  TAXI_BQ_LOCATION: ${TAXI_BQ_LOCATION:-us-east1}
+  TAXI_BQ_PREFIX: ${TAXI_BQ_PREFIX:-nyc_taxi}
+  TAXI_BQ_MAX_BYTES: ${TAXI_BQ_MAX_BYTES:-5000000000}
+  TAXI_SPARK_MASTER: ${TAXI_SPARK_MASTER:-local[2]}
+  TAXI_SPARK_MEMORY: ${TAXI_SPARK_MEMORY:-1500m}
+  TAXI_SPARK_SHUFFLE_PARTITIONS: ${TAXI_SPARK_SHUFFLE_PARTITIONS:-12}
+  TAXI_SPARK_SCRATCH: /tmp
+  TAXI_BASE_URL: ${TAXI_BASE_URL:-https://d37ci6vzurychx.cloudfront.net/trip-data}
+  TAXI_REFERENCE_URL: ${TAXI_REFERENCE_URL:-https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv}
+  TAXI_HTTP_ATTEMPTS: ${TAXI_HTTP_ATTEMPTS:-4}
+  TAXI_RAW_DIR: /app/data/raw
+  TAXI_WORK_DIR: /app/data/runs
+  DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+
+services:
+  ingestion:
+    image: nyc-taxi-ingestion:local
+    build:
+      context: .
+      target: ingestion
+    profiles: [jobs]
+    network_mode: bridge
+    environment: *pipeline-env
+    volumes:
+      - ./data:/app/data
+    mem_limit: 512m
+    cpus: 1.0
+    init: true
+  processing:
+    image: nyc-taxi-processing:local
+    build:
+      context: .
+      target: processing
+    profiles: [jobs]
+    network_mode: bridge
+    environment: *pipeline-env
+    volumes:
+      - ./data:/app/data
+      - ./dbt:/app/dbt:ro
+    mem_limit: 2600m
+    cpus: 2.0
+    init: true
+  airflow:
+    image: nyc-taxi-airflow:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.airflow
+      additional_contexts:
+        taxi_processing: service:processing
+    profiles: [jobs, orchestration]
+    network_mode: bridge
+    command: standalone
+    working_dir: /app
+    environment:
+      <<: *pipeline-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__PARALLELISM: "1"
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__CORE__DAGS_FOLDER: /app/dags
+      AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://localhost:8080/execution/
+      AIRFLOW__API__WORKERS: "1"
+      AIRFLOW__DAG_PROCESSOR__PARSING_PROCESSES: "1"
+      AIRFLOW__API__BASE_URL: http://localhost:8080
+      PYTHONPATH: /app
+      TAXI_PIPELINE_PYTHON: /opt/taxi/bin/python
+      TAXI_WORK_DIR: /opt/airflow/taxi-runs
+      TAXI_SCHEDULE_LAG_MONTHS: ${TAXI_SCHEDULE_LAG_MONTHS:-3}
+      TAXI_AIRFLOW_SCHEDULE_ENABLED: ${TAXI_AIRFLOW_SCHEDULE_ENABLED:-true}
+      TAXI_AIRFLOW_MODE: ${TAXI_AIRFLOW_MODE:-local}
+      TAXI_SPARK_MEMORY: ${TAXI_AIRFLOW_SPARK_MEMORY:-1150m}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./data:/app/data
+      - ./dbt:/app/dbt:ro
+      - ./dags:/app/dags:ro
+      - airflow_home:/opt/airflow
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json,urllib.request; s=json.load(urllib.request.urlopen('http://localhost:8080/api/v2/monitor/health',timeout=5)); assert all(s[k]['status']=='healthy' for k in ('metadatabase','scheduler','dag_processor'))"
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 70s
+    mem_limit: 3400m
+    cpus: 2.5
+    init: true
+
+volumes:
+  airflow_home:

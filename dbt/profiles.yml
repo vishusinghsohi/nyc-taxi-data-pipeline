@@ -1,0 +1,13 @@
+nyc_taxi:
+  target: local
+  outputs:
+    local:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('TAXI_GCP_PROJECT', 'nyc-taxi-data-pipeline-515708') }}"
+      dataset: "{{ env_var('TAXI_BQ_PREFIX', 'nyc_taxi') }}"
+      location: "{{ env_var('TAXI_BQ_LOCATION', 'us-east1') }}"
+      threads: 2
+      maximum_bytes_billed: "{{ env_var('TAXI_BQ_MAX_BYTES', '5000000000') | int }}"
+      job_execution_timeout_seconds: 300
+      job_retries: 1

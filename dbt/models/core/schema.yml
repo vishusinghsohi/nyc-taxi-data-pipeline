@@ -1,0 +1,107 @@
+version: 2
+models:
+  - name: fact_taxi_trips
+    description: One row per physical TLC record. Source file SHA-256 and physical row index define identity within the source month.
+    data_tests: []
+    columns:
+      - name: trip_id
+        description: Technical record identity independent of the trip's business attributes.
+        data_tests:
+          - not_null:
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+          - unique:
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+      - name: date_key
+        data_tests:
+          - not_null:
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+          - relationships:
+              arguments: {to: "ref('dim_date')", field: date_key}
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+      - name: time_key
+        data_tests:
+          - not_null:
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+          - relationships:
+              arguments: {to: "ref('dim_time')", field: time_key}
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+      - name: pickup_zone_key
+        data_tests:
+          - not_null:
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+          - relationships:
+              arguments: {to: "ref('dim_taxi_zone')", field: zone_key}
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+      - name: dropoff_zone_key
+        data_tests:
+          - not_null:
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+          - relationships:
+              arguments: {to: "ref('dim_taxi_zone')", field: zone_key}
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+      - name: payment_key
+        data_tests:
+          - not_null:
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+          - relationships:
+              arguments: {to: "ref('dim_payment')", field: payment_key}
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+          - accepted_values:
+              arguments: {values: [-1, 0, 1, 2, 3, 4, 5, 6], quote: false}
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+      - name: vendor_key
+        data_tests:
+          - not_null:
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+          - relationships:
+              arguments: {to: "ref('dim_vendor')", field: vendor_key}
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+      - name: rate_code_key
+        data_tests:
+          - not_null:
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+          - relationships:
+              arguments: {to: "ref('dim_rate_code')", field: rate_code_key}
+              config: {tags: [core_quality], where: "source_month = date '{{ var('source_month', '2024-01-01') }}'"}
+  - name: dim_vendor
+    description: Conformed vendor dimension.
+    columns:
+      - name: vendor_key
+        data_tests:
+          - unique: {config: {tags: [core_quality]}}
+          - not_null: {config: {tags: [core_quality]}}
+  - name: dim_payment
+    description: Conformed payment dimension.
+    columns:
+      - name: payment_key
+        data_tests:
+          - unique: {config: {tags: [core_quality]}}
+          - not_null: {config: {tags: [core_quality]}}
+  - name: dim_rate_code
+    description: Conformed rate code dimension.
+    columns:
+      - name: rate_code_key
+        data_tests:
+          - unique: {config: {tags: [core_quality]}}
+          - not_null: {config: {tags: [core_quality]}}
+  - name: dim_date
+    description: Conformed date dimension.
+    columns:
+      - name: date_key
+        data_tests:
+          - unique: {config: {tags: [core_quality]}}
+          - not_null: {config: {tags: [core_quality]}}
+  - name: dim_time
+    description: Conformed time dimension.
+    columns:
+      - name: time_key
+        data_tests:
+          - unique: {config: {tags: [core_quality]}}
+          - not_null: {config: {tags: [core_quality]}}
+  - name: dim_taxi_zone
+    description: Conformed taxi zone dimension.
+    columns:
+      - name: zone_key
+        data_tests:
+          - unique: {config: {tags: [core_quality]}}
+          - not_null: {config: {tags: [core_quality]}}
