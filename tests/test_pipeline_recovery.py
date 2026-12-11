@@ -6,8 +6,10 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from src import pipeline, spark_processing, warehouse
-from src.stages import STAGES
+pytest.importorskip("google.cloud.bigquery")
+pytest.importorskip("pyspark")
+from src import pipeline, spark_processing, warehouse  # noqa: E402
+from src.stages import STAGES  # noqa: E402
 
 
 @pytest.fixture
