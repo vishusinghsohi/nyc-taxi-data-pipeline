@@ -16,15 +16,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: requirements-dev.txt
-      - run: python -m pip install -r requirements-dev.txt
+          cache-dependency-path: |
+            requirements-dev.txt
+            requirements-docker.txt
+            constraints-ingestion.txt
+      - run: python -m pip install -c constraints-ingestion.txt -r requirements-dev.txt
       - run: python -m pip check
       - run: ruff check src tests dags powerbi
       - run: ruff format --check src tests dags powerbi
@@ -35,21 +38,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: |
             requirements-pipeline.txt
             requirements-docker.txt
-      - uses: actions/setup-java@v5
+            constraints-pipeline.txt
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: "17"
-      - run: python -m pip install -r requirements-pipeline.txt pytest==9.2.0
+      - run: python -m pip install -c constraints-pipeline.txt -r requirements-pipeline.txt pytest==9.2.0
       - run: python -m pip check
       - run: pytest -q -m "not airflow"
       - run: dbt parse --project-dir dbt --profiles-dir dbt --no-partial-parse
@@ -58,11 +62,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - run: docker compose --profile jobs config --quiet
       - run: docker compose --profile jobs build ingestion processing airflow
+      - name: Scan the built container images
+        shell: bash
+        run: |
+          scan_dir=$(mktemp -d "$RUNNER_TEMP/taxi-grype.XXXXXX")
+          curl --fail --silent --show-error --location \
+            'https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz' \
+            --output "$scan_dir/grype.tar.gz"
+          printf '%s  %s\n' 'f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538' "$scan_dir/grype.tar.gz" | sha256sum --check
+          tar -xzf "$scan_dir/grype.tar.gz" -C "$scan_dir" grype
+          export GRYPE_CHECK_FOR_APP_UPDATE=false
+          "$scan_dir/grype" db update
+          for image in ingestion processing airflow; do
+            "$scan_dir/grype" "docker:nyc-taxi-$image:local" --scope squashed --output json --file "$scan_dir/$image.json"
+            python -c 'import collections,json,sys; data=json.load(open(sys.argv[2])); print(sys.argv[1], dict(sorted(collections.Counter(m["vulnerability"]["severity"] for m in data["matches"]).items())))' "$image" "$scan_dir/$image.json"
+          done
       - run: docker compose run --rm --no-deps ingestion python -m src.ingest_data --help
       - run: docker compose run --rm --no-deps processing python -m src.pipeline --help
       - run: |
@@ -76,19 +95,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
       - name: Scan pipeline dependencies
         run: |
           python -m pip install pip-audit==2.10.1
-          pip-audit --timeout 30 -r requirements-pipeline.txt
+          pip-audit --timeout 30 -r requirements-pipeline.txt -r constraints-pipeline.txt
       - name: Scan committed history for credentials
         run: |
           docker run --rm -v "$PWD:/repo:ro" \
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
-            ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact
+            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --redact

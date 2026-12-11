@@ -28,3 +28,17 @@ Use an explicit `--run-id` to retry a run. Let the CLI assign a new ID when test
 Pass `--compare-candidate` with a second candidate directory to compare all deterministic content without assuming identical Parquet file layout.
 
 The original learning workflow is available as `python src/clean_data.py` or the Dockerfile's `legacy` target. It reads and writes fixed January paths in the data directory.
+
+## Python dependency resolution
+
+The Docker and CI ingestion and pipeline environments use `constraints-ingestion.txt` and `constraints-pipeline.txt`, captured from the corresponding Linux amd64 Python 3.12 images. Keep direct dependencies in `requirements-*.txt`. Refresh the relevant constraint file from a reviewed clean build when changing dependencies. Compare `pip freeze`, run `pip check`, and rerun the dependency and image scans for the changed image. The constraint files lock package versions. Debian updates and platform-specific wheel selection can still differ across builds.
+
+## Private GitHub release workflow
+
+The original checkout retains its full local history. The private GitHub repository has a separate published history using the GitHub noreply identity. The Phase 12 comparison verified equal Git trees at the synchronization point. Use a fresh clone of the [private repository](https://github.com/vishusinghsohi/nyc-taxi-data-pipeline), or the existing `.runtime/publication/nyc-taxi-data-pipeline` checkout, as the canonical source for future releases.
+
+1. In the release checkout, run `git fetch github main` if using the existing checkout. A fresh clone uses `origin` instead. Start from the fetched `main`, then create a topic branch.
+2. Set `user.name` and `user.email` locally for that checkout. Use the verified GitHub noreply identity shown under GitHub **Settings → Emails**. Check the pending author with `git var GIT_AUTHOR_IDENT` before committing. Preserve the earlier local checkout as historical evidence.
+3. Transfer an outstanding change from the original checkout as a reviewed patch against its last synchronized tree. Inspect `git diff` in the release checkout and stage only the intended paths. Keep `data/`, `.runtime/`, `.venv/`, credentials, PBIX cache files and screenshots containing account information out of staged changes. Review `git diff --cached` and run the redacted secret scan.
+4. Commit from the release checkout and push the topic branch to the private repository, or push a fast-forward to `main` if working directly on the release branch. Use normal GitHub merge or fast-forward operations. Verify the hosted workflow for substantive changes and confirm the published tree matches the intended release.
+5. If either checkout moves independently, compare the last synchronized trees and merge the reviewed file changes in the release checkout before publishing. Keep the cloud acceptance receipts and unpublished local handover under the owner's control.

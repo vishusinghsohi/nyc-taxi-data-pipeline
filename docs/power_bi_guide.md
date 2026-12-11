@@ -2,7 +2,29 @@
 
 Open [NYC PIPELINE.pbip](../powerbi/report/NYC%20PIPELINE.pbip) in a current Power BI Desktop release. The repository copy preserves five report pages, 14 Import tables, 16 active one-to-many relationships, 28 DAX measures and the original theme. It includes a Shape Map with 263 official TLC boundaries, dedicated route origin and destination slicers, and unfiltered default slicer selections. Run `python powerbi/validate_project.py` for the offline report and model checks. Desktop rendering, refresh, interaction timings and screenshots remain pending. [Power BI Desktop projects](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview)
 
-## Connect or rebuild the semantic model
+## Phase 12 manual Desktop checklist
+
+Power BI Desktop launched through the Microsoft Store alias in this environment. The automation layer could neither read its accessibility state nor capture its report window. Refresh and visual acceptance therefore require a usable Desktop session. The steps below cover the five pages in one pass.
+
+1. Launch Power BI Desktop and open `powerbi/report/NYC PIPELINE.pbip`. In **Transform data**, choose **Gold**, then **Advanced Editor**. Confirm `ProjectId` is `nyc-taxi-data-pipeline-515708`, `DatasetName` is `nyc_taxi_marts`, and that the source uses `GoogleBigQuery.Database`. Sign in to the BigQuery connector with the approved Google account. In **Model view**, verify Import mode and 14 tables. Inspect the 16 active relationships for expected one-to-many cardinality and filter direction. Review 28 measures against `powerbi/measures.dax`.
+2. Select **Home → Refresh** once. Wait for success and check for query errors. Never change the credential or data source privacy mode to bypass a prompt. If sign-in is required, finish it through the normal Google sign-in dialog.
+3. On **Executive Overview**, clear the slicer first, then select January and February individually. Confirm the figures in the table below. With a month selected, switch to each of the other four pages and confirm the same month appears. In **View → Sync slicers**, verify the month slicer is synchronized across all five pages.
+4. On **Demand Intelligence**, verify the 18:00 peak for both months, with 212,788 trips in January and 224,885 in February. On **Geographic Analysis**, verify the packaged Shape Map renders, drill or select at least one taxi zone and check that configured visuals respond. Use origin and destination slicers independently and verify the origin–destination matrix. The Upper East Side South to Upper East Side North pair should show 21,883 January trips and 21,024 February trips.
+5. On **Revenue and Trip Performance**, compare both months' charges, signed fare adjustments, payment categories and weighted averages. On **Data Quality and Pipeline Monitoring**, check 210,280 flagged and 90 quarantined January records and 255,013 flagged and 34 quarantined February records. The combined totals are 465,293 flagged and 124 quarantined. Compare latest successful refresh timestamps against `nyc_taxi_marts.mart_data_quality` in the same source namespace.
+6. Open **Optimize → Performance Analyzer → Start recording**, select **Refresh visuals**, and capture the render timings for all five pages at one filter state. Test a month change and geographic selection and record the slowest visuals and any failures. Review all 56 visuals using the expected page counts of 11, 11, 11, 13 and 10. After the numerical checks pass, capture a screenshot of each page at **Fit to page**, with report values visible and account details outside the image. Save them locally under `.runtime/phase12/powerbi/` for review before any portfolio publication.
+
+| Metric | January | February | Combined |
+|---|---:|---:|---:|
+| Source records | 2,964,624 | 3,007,526 | 5,972,150 |
+| Recorded trips | 2,964,606 | 3,007,511 | 5,972,117 |
+| Recorded passenger charges | $79,455,941.50 | $80,073,233.72 | $159,529,175.22 |
+| Average fare | $18.18 | $18.05 | $18.11 |
+| Average eligible distance | 3.29 mi | 3.22 mi | 3.26 mi |
+| Average eligible duration | 15.60 min | 15.97 min | 15.79 min |
+
+The Phase 12 dry run resolved all 14 Import queries and estimated 39,090,806 processed bytes before minimum billing increments and connector overhead. The largest individual source estimate was 16,692,600 bytes for the route mart. Desktop billed bytes require a completed refresh and a check of the resulting BigQuery jobs.
+
+## Connection and model reference
 
 For the existing project, open **Transform data**, select the **Gold** query and review `ProjectId` and `DatasetName` in **Advanced Editor**. Enter approved credentials in **Data source settings**, then select **Refresh** after the BigQuery scans have been approved. The current repository project uses `nyc_taxi_marts`. The following table and steps also support rebuilding the model from the serving views.
 

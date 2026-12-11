@@ -1,0 +1,27 @@
+# Resolved on Linux amd64 with Python 3.12. Refresh from a reviewed image build.
+certifi==2026.11.20
+cffi==2.1.1
+charset-normalizer==3.5.3
+cryptography==51.0.1
+google-api-core==2.46.0
+google-auth==2.63.3
+google-cloud-core==2.9.0
+google-cloud-storage==3.17.2
+google-crc32c==1.9.0
+google-resumable-media==2.11.0
+googleapis-common-protos==1.76.0
+idna==3.21
+numpy==2.5.5
+opentelemetry-api==1.46.1
+pandas==3.1.1
+proto-plus==1.29.0
+protobuf==7.36.2
+pyarrow==26.0.1
+pyasn1==0.6.5
+pyasn1_modules==0.4.2
+pycparser==3.12
+python-dateutil==4.0.0
+requests==2.34.2
+typing_extensions==4.16.0
+tzdata==2026.6
+urllib3==2.8.0

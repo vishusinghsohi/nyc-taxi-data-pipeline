@@ -3,6 +3,8 @@
 !src/*.py
 !requirements-docker.txt
 !requirements-pipeline.txt
+!constraints-ingestion.txt
+!constraints-pipeline.txt
 !Dockerfile
 !docker/
 !docker/Dockerfile.airflow
