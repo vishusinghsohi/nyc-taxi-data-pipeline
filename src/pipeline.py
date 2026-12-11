@@ -123,14 +123,15 @@ class MonthlyRun:
             uri = f"gs://{self.config.bucket}/{object_path}"
 
         candidate_marker = self.work / "candidate.json"
-        if (
-            candidate_marker.is_file()
-            and self.state("candidate")["inputs"] == inputs
-            and self.state("candidate")["revision"] == revision
-        ):
-            self.validate_processed()
-            logger.info("spark_candidate_reused path=%s", candidate_marker)
-            return
+        if candidate_marker.is_file():
+            try:
+                candidate = self.state("candidate")
+                if candidate["inputs"] == inputs and candidate["revision"] == revision:
+                    self.validate_processed()
+                    logger.info("spark_candidate_reused path=%s", candidate_marker)
+                    return
+            except (KeyError, OSError, TypeError, ValueError) as exc:
+                logger.warning("spark_candidate_invalid path=%s reason=%s", candidate_marker, exc)
 
         attempt = Path(tempfile.mkdtemp(prefix="candidate-", dir=self.work))
         try:
@@ -161,6 +162,7 @@ class MonthlyRun:
                     "revision": revision,
                     "inputs": inputs,
                     "metrics": metrics,
+                    "artifacts": self.candidate_artifacts(attempt),
                 },
             )
         except Exception:
@@ -172,6 +174,10 @@ class MonthlyRun:
         from .spark_processing import parquet_metadata
 
         candidate = self.state("candidate")
+        directory = candidate["directory"]
+        if not re.fullmatch(r"candidate-[a-z0-9_]+", directory):
+            raise ValueError("Invalid Spark candidate directory")
+        output = self.work / directory
         metrics = candidate["metrics"]
         expected = {
             "trips": metrics["source_rows"],
@@ -180,10 +186,20 @@ class MonthlyRun:
             "quality": 1,
         }
         for name, rows in expected.items():
-            if parquet_metadata(self.work / candidate["directory"] / name)[0] != rows:
+            if parquet_metadata(output / name)[0] != rows:
                 raise ValueError(f"Candidate reconciliation failed: {name}")
+        if "artifacts" in candidate and self.candidate_artifacts(output) != candidate["artifacts"]:
+            raise ValueError("Spark candidate file integrity check failed")
         if metrics["unflagged"] + metrics["is_flagged"] != metrics["source_rows"]:
             raise ValueError("Flag count failed reconciliation")
+
+    @staticmethod
+    def candidate_artifacts(output):
+        return {
+            path.relative_to(output).as_posix(): file_integrity(path)[2]
+            for kind in ("trips", "quarantine", "zones", "quality")
+            for path in sorted((output / kind).glob("part-*.parquet"))
+        }
 
     def write_silver(self):
         self.validate_processed()
@@ -205,7 +221,13 @@ class MonthlyRun:
         if not self.local_only:
             from .warehouse import load_month
 
-            self.save("warehouse", load_month(self.config, self.state("silver"), self.period))
+            load_month(
+                self.config,
+                self.state("silver"),
+                self.period,
+                self.run_id,
+                self.work / "warehouse.json",
+            )
 
     def dbt(self, command, *selection):
         if self.local_only:
@@ -264,21 +286,37 @@ class MonthlyRun:
             for name in STAGES[:-1]
             if (self.work / f"time_{name}.json").exists()
         }
+        if not self.local_only:
+            incomplete = [
+                name for name in STAGES[:-1] if durations.get(name, {}).get("status") != "success"
+            ]
+            if incomplete:
+                raise ValueError(
+                    f"Cannot record a successful cloud run; incomplete stages: {', '.join(incomplete)}"
+                )
         report = {
             "run_id": self.run_id,
             "source_month": self.period.isoformat(),
             "mode": "local" if self.local_only else "cloud",
             "finished_at": completed.isoformat(),
             "total_seconds": round((completed - start).total_seconds(), 3),
+            "successful_stage_seconds": round(
+                sum(t["seconds"] for t in durations.values() if t["status"] == "success"), 3
+            ),
             "stages": durations,
             "quality": self.state("silver")["metrics"],
         }
         if not self.local_only:
             from .warehouse import record_run
 
-            report["warehouse"] = self.state("warehouse")
-            record_run(self.config, report)
-        self.save("report", report)
+            pending = self.work / "report_pending.json"
+            if not pending.exists():
+                report["warehouse"] = self.state("warehouse")
+                self.save("report_pending", report)
+            record_run(self.config, self.state("report_pending"))
+            os.replace(pending, self.work / "report.json")
+        else:
+            self.save("report", report)
         logger.info("report_written report=%s", self.work / "report.json")
 
     def execute(self, stage):

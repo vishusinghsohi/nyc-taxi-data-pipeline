@@ -7,12 +7,13 @@ import logging
 import os
 import re
 import time
+from datetime import date, datetime
 
 from google.api_core.exceptions import Conflict, NotFound
 from google.cloud import bigquery, storage
 
 from .ingest_data import Settings
-from .silver import verify_manifest
+from .silver import read_json, verify_manifest, write_json
 from .source_schema import FIELDS
 from .spark_processing import FLAG_COLUMNS
 
@@ -205,12 +206,14 @@ def stable_job(client, job_root, submit):
             return job
         if job.state == "DONE" and job.error_result:
             logger.warning(
-                "previous_load_failed job=%s reason=%s", job_id, job.error_result.get("reason")
+                "previous_bigquery_job_failed job=%s reason=%s",
+                job_id,
+                job.error_result.get("reason"),
             )
             continue
         job.result(timeout=900)
         return job
-    raise ValueError(f"BigQuery load job attempts exhausted: {job_root}")
+    raise ValueError(f"BigQuery job attempts exhausted: {job_root}")
 
 
 def query(client, sql, parameters=(), *, execute=False):
@@ -255,7 +258,13 @@ def query(client, sql, parameters=(), *, execute=False):
     return rows
 
 
-def load_month(config, manifest, period):
+def table_version(table):
+    if not table.etag or table.modified is None:
+        raise ValueError(f"BigQuery table version unavailable: {table.full_table_id}")
+    return {"etag": table.etag, "modified": table.modified.isoformat()}
+
+
+def load_month(config, manifest, period, run_id, checkpoint_path):
     if manifest["source_month"] != period.isoformat():
         raise ValueError("Silver manifest and requested month differ")
     bucket = storage.Client(project=config.project).bucket(config.bucket)
@@ -283,17 +292,29 @@ def load_month(config, manifest, period):
             metrics["is_quarantined"],
         ),
     ]
-    results = {}
+    results = read_json(checkpoint_path) if checkpoint_path.is_file() else {}
     for kind, table_id, types, partitioned, clusters, expected in specifications:
         started = time.perf_counter()
-        ensure_table(client, table_id, types, partitioned, clusters)
+        table = ensure_table(client, table_id, types, partitioned, clusters)
+        version = table_version(table)
         destination = f"{table_id}${period:%Y%m%d}" if partitioned else table_id
         uris = [f"gs://{config.bucket}/{entry['name']}" for entry in manifest["objects"][kind]]
         if kind == "zones":
             revision = manifest["input_generations"]["reference_sha256"]
         else:
             revision = manifest["revision"]
-        key = hashlib.sha256(f"{destination}/{revision}".encode()).hexdigest()[:32]
+        previous = results.get(kind, {})
+        if (
+            previous.get("destination") == destination
+            and previous.get("revision") == revision
+            and previous.get("table_version") == version
+        ):
+            logger.info("bigquery_load_checkpoint_reused destination=%s", destination)
+            continue
+        # Scope job recovery to this run and the destination version before the write.
+        # A lost local checkpoint can repeat an atomic replacement safely.
+        identity = [destination, revision, run_id, version]
+        key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:32]
         load = bigquery.LoadJobConfig(
             source_format=bigquery.SourceFormat.PARQUET,
             schema=schema(types),
@@ -312,7 +333,10 @@ def load_month(config, manifest, period):
                 timeout=30,
             ),
         )
-        validate_table(client.get_table(table_id, timeout=30), types, partitioned, clusters)
+        current = client.get_table(table_id, timeout=30)
+        validate_table(current, types, partitioned, clusters)
+        if current.modified > job.ended:
+            raise ValueError(f"BigQuery destination changed after load: {destination}")
         params = [bigquery.ScalarQueryParameter("month", "DATE", period)] if partitioned else []
         predicate = "where source_month = @month" if partitioned else ""
         actual = query(
@@ -325,12 +349,18 @@ def load_month(config, manifest, period):
             raise ValueError(
                 f"{kind} load reconciliation failed: actual={actual}, expected={expected}, job={job.output_rows}"
             )
+        if table_version(client.get_table(table_id, timeout=30)) != table_version(current):
+            raise ValueError(f"BigQuery destination changed during reconciliation: {destination}")
         results[kind] = {
+            "destination": destination,
+            "revision": revision,
+            "table_version": table_version(current),
             "rows": actual,
             "job_id": job.job_id,
             "seconds": round(time.perf_counter() - started, 3),
             "job_seconds": (job.ended - job.started).total_seconds(),
         }
+        write_json(checkpoint_path, results)
     return results
 
 
@@ -349,21 +379,42 @@ def record_run(config, report):
     client = client_for(config)
     table_id = f"{config.project}.{dataset_prefix()}_audit.pipeline_runs"
     ensure_table(client, table_id, RUN_TYPES, True)
-    row = {name: report[name] for name in RUN_TYPES}
-    for key in ("stages", "warehouse"):
-        row[key] = json.dumps(row[key], sort_keys=True)
+    params = [
+        bigquery.ScalarQueryParameter("run_id", "STRING", report["run_id"]),
+        bigquery.ScalarQueryParameter(
+            "source_month", "DATE", date.fromisoformat(report["source_month"])
+        ),
+        bigquery.ScalarQueryParameter(
+            "finished_at", "TIMESTAMP", datetime.fromisoformat(report["finished_at"])
+        ),
+        bigquery.ScalarQueryParameter("total_seconds", "FLOAT64", report["total_seconds"]),
+        *(
+            bigquery.ScalarQueryParameter(key, "STRING", json.dumps(report[key], sort_keys=True))
+            for key in ("stages", "warehouse")
+        ),
+    ]
+    sql = f"""
+        merge `{table_id}` as existing
+        using (select @source_month as source_month, @run_id as run_id) as incoming
+        on existing.source_month = @source_month and existing.run_id = incoming.run_id
+        when not matched then insert (run_id, source_month, finished_at, total_seconds, stages, warehouse)
+        values (incoming.run_id, incoming.source_month, @finished_at, @total_seconds, @stages, @warehouse)
+    """
+    query(client, sql, params)
     job_id = hashlib.sha256(
-        f"{table_id}/{row['source_month']}/{row['run_id']}".encode()
+        f"{table_id}/{report['source_month']}/{report['run_id']}".encode()
     ).hexdigest()[:32]
-    load = bigquery.LoadJobConfig(schema=schema(RUN_TYPES), write_disposition="WRITE_APPEND")
     stable_job(
         client,
-        "nyc_tlc_run_" + job_id,
-        lambda stable_id: client.load_table_from_json(
-            [row],
-            table_id,
-            job_config=load,
+        "nyc_tlc_audit_merge_" + job_id,
+        lambda stable_id: client.query(
+            sql,
+            job_config=bigquery.QueryJobConfig(
+                maximum_bytes_billed=int(os.getenv("TAXI_BQ_MAX_BYTES", "5000000000")),
+                query_parameters=params,
+            ),
             job_id=stable_id,
+            job_retry=None,
             location=client.location,
             timeout=30,
         ),

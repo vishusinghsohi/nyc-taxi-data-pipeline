@@ -12,6 +12,7 @@ from google.cloud.storage.retry import DEFAULT_RETRY_IF_GENERATION_SPECIFIED
 from .ingest_data import file_integrity, upload_to_gcs, verify_blob
 
 logger = logging.getLogger(__name__)
+OBJECT_KINDS = {"trips", "quarantine", "quality", "zones"}
 
 
 def write_json(path, value):
@@ -40,8 +41,14 @@ def read_manifest(bucket, name):
 
 
 def verify_manifest(bucket, manifest):
+    if set(manifest["objects"]) != OBJECT_KINDS or not all(manifest["objects"].values()):
+        raise ValueError("Silver manifest must reference all four outputs")
+    names = set()
     for entries in manifest["objects"].values():
         for entry in entries:
+            if entry["name"] in names:
+                raise ValueError(f"Duplicate object in Silver manifest: {entry['name']}")
+            names.add(entry["name"])
             blob = bucket.blob(entry["name"])
             blob.reload(timeout=30)
             verify_blob(blob, (entry["size"], entry["crc32c"], entry["sha256"]))
@@ -50,14 +57,20 @@ def verify_manifest(bucket, manifest):
     return manifest
 
 
+def verify_publication(bucket, manifest, period, revision, input_generations):
+    if (manifest["source_month"], manifest["revision"]) != (period.isoformat(), revision):
+        raise ValueError("Silver manifest month or revision differs from its object path")
+    if manifest["input_generations"] != input_generations:
+        raise ValueError("Bronze generation changed after this revision was published")
+    return verify_manifest(bucket, manifest)
+
+
 def publish(bucket, output, period, revision, metrics, input_generations):
     partition = f"year={period:%Y}/month={period:%m}"
     marker = f"silver/manifests/{partition}/{revision}.json"
     existing = read_manifest(bucket, marker)
-    if existing:
-        if existing["input_generations"] != input_generations:
-            raise ValueError("Bronze generation changed after this revision was published")
-        return verify_manifest(bucket, existing)
+    if existing is not None:
+        return verify_publication(bucket, existing, period, revision, input_generations)
 
     # Retry the same Spark candidate's object names after a partial upload.
     attempt = Path(output).name
@@ -104,6 +117,6 @@ def publish(bucket, output, period, revision, metrics, input_generations):
     except PreconditionFailed:
         logger.warning("silver_publish_race marker=%s unreferenced_attempt=%s", marker, attempt)
     committed = read_manifest(bucket, marker)
-    if not committed or committed["input_generations"] != input_generations:
-        raise ValueError("Silver manifest did not commit for the expected Bronze generations")
-    return verify_manifest(bucket, committed)
+    if committed is None:
+        raise ValueError("Silver manifest did not commit")
+    return verify_publication(bucket, committed, period, revision, input_generations)
