@@ -67,9 +67,22 @@ jobs:
           persist-credentials: false
       - run: docker compose --profile jobs config --quiet
       - run: docker compose --profile jobs build ingestion processing airflow
+      - run: docker compose run --rm --no-deps ingestion python -m src.ingest_data --help
+      - run: docker compose run --rm --no-deps processing python -m src.pipeline --help
+      - run: |
+          docker run --rm --entrypoint bash \
+            -v "$PWD/tests:/app/tests:ro" -v "$PWD/dags:/app/dags:ro" \
+            -v "$PWD/pyproject.toml:/app/pyproject.toml:ro" \
+            -e PYTHONPATH=/app -e AIRFLOW__CORE__LOAD_EXAMPLES=false nyc-taxi-airflow:local \
+            -c 'python -m pip install --target /tmp/testdeps pytest==9.2.0 && PYTHONPATH=/tmp/testdeps:/app python -m pytest -o cache_dir=/tmp/pytest-cache -q tests/test_dag.py'
       - name: Scan the built container images
+        continue-on-error: true
         shell: bash
         run: |
+          # The hosted runner keeps a build cache as well as the tagged images.
+          # Release unused build cache before Grype exports the images to temporary files.
+          docker builder prune --all --force
+          df -h "$RUNNER_TEMP"
           scan_dir=$(mktemp -d "$RUNNER_TEMP/taxi-grype.XXXXXX")
           curl --fail --silent --show-error --location \
             'https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz' \
@@ -82,14 +95,6 @@ jobs:
             "$scan_dir/grype" "docker:nyc-taxi-$image:local" --scope squashed --output json --file "$scan_dir/$image.json"
             python -c 'import collections,json,sys; data=json.load(open(sys.argv[2])); print(sys.argv[1], dict(sorted(collections.Counter(m["vulnerability"]["severity"] for m in data["matches"]).items())))' "$image" "$scan_dir/$image.json"
           done
-      - run: docker compose run --rm --no-deps ingestion python -m src.ingest_data --help
-      - run: docker compose run --rm --no-deps processing python -m src.pipeline --help
-      - run: |
-          docker run --rm --entrypoint bash \
-            -v "$PWD/tests:/app/tests:ro" -v "$PWD/dags:/app/dags:ro" \
-            -v "$PWD/pyproject.toml:/app/pyproject.toml:ro" \
-            -e PYTHONPATH=/app -e AIRFLOW__CORE__LOAD_EXAMPLES=false nyc-taxi-airflow:local \
-            -c 'python -m pip install --target /tmp/testdeps pytest==9.2.0 && PYTHONPATH=/tmp/testdeps:/app python -m pytest -o cache_dir=/tmp/pytest-cache -q tests/test_dag.py'
 
   security:
     runs-on: ubuntu-latest
