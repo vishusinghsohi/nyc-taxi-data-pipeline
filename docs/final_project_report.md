@@ -34,7 +34,7 @@ The pre-Phase 12 January retry completed in 1.999 seconds and preserved the cand
 - `src/` contains ingestion, schema validation, Spark processing, Silver publication, BigQuery loads, orchestration entry points and query benchmarking.
 - `tests/`, `pyproject.toml`, Docker and Compose, and `.github/workflows/ci.yml` cover local verification and the hosted CI definition.
 - `dbt/` contains the staging models, fact, six dimensions, Gold marts, serving views, lineage and data tests.
-- `powerbi/` contains the five-page PBIP, Power Query, DAX, the report theme, static validation and the official TLC boundary converter.
+- `powerbi/` contains the five-page PBIX, Power Query, DAX, the report theme, a standalone map and the official TLC boundary converter.
 - `docs/` contains diagrams, setup, recovery, evidence, cost, a real-trip walkthrough and interview preparation.
 
 The local commit history starts with `b6d2c83` for ingestion and `5dde972` for the Spark, BigQuery, dbt and Airflow platform. The delivery documentation follows those commits. [Local setup](local_setup.md) · [Full cloud commands](cloud_setup.md) · [Airflow commands](airflow_guide.md)
@@ -46,7 +46,7 @@ The local commit history starts with `b6d2c83` for ingestion and `5dde972` for t
 | Local development | PASS | Cached full-month pipeline, recovery fixtures, local setup and Docker builds verified. |
 | Cloud batch processing | PASS for isolated acceptance | The live January warehouse replay passed checkpoint recovery, monthly replacement and reconciliation. February and both original months were preserved. |
 | Automated orchestration | PASS for local operation | DAG dependencies, two retries, one active run, no catchup and a three-month lag verified. Unattended cloud activation and operating controls remain pending. |
-| Business intelligence | PASS for offline model, BLOCKED for release | The portable PBIP preserves the five pages and adds the packaged Shape Map. Desktop refresh, values, visual interactions, analysis timings and screenshots still need verification. |
+| Business intelligence | PASS for offline model, BLOCKED for Desktop sign-off | The PBIX preserves the five pages and the packaged Shape Map. Desktop refresh, rendered values, visual interactions, analysis timings and screenshots still need verification. |
 | Recruiter portfolio | PASS for private review | Architecture, working pipeline, editable report and hosted CI evidence are available in the approved private repository. Recruiter access can be granted separately. [Private repository](https://github.com/vishusinghsohi/nyc-taxi-data-pipeline) |
 | General production | BLOCKED | Requires least-privilege workload access, billing alerts, image vulnerability triage, monitoring, independent recovery exercises and production operating ownership. |
 
@@ -79,7 +79,7 @@ The local commit history starts with `b6d2c83` for ingestion and `5dde972` for t
 | Concurrent writers and failures between independent commits | NOT STARTED | The run used a single writer and exercised a stale receipt and an incomplete stage. |
 | Power BI definition and BigQuery source resolution | PASS | Static structure and 14 Import sources checked. |
 | Power BI Desktop acceptance and screenshots | BLOCKED | Native app launched, but Desktop accessibility and screen capture were unavailable. Use the [Desktop checklist](power_bi_guide.md#phase-12-manual-desktop-checklist). |
-| Power BI Service publishing and public GitHub visibility | NOT STARTED | The Power BI project is delivered as PBIP and GitHub remains private. |
+| Power BI Service publishing and public GitHub visibility | NOT STARTED | The report is delivered as PBIX and GitHub remains private. |
 | Original data and separate SupportIQ stack | PASS | Original taxi cloud evidence matched before and after. A final read-only Docker inspection confirmed all three SupportIQ containers running with their prior start times and zero restarts. |
 | Canonical synchronization and hosted CI | PASS | Private repository, sanitized append-only release, verified Git trees and four successful hosted jobs. |
 | Container and dependency hardening | PARTIALLY COMPLETE | Available updates applied and all three images scanned. Dependency and secret checks passed. OS and bundled Java findings remain. |
@@ -157,3 +157,7 @@ Phase 12 added `constraints-ingestion.txt` and `constraints-pipeline.txt`. It mo
 2. Have the account owner verify invoice access, billing budgets and alert recipients. Have the project owner review inherited grants, short-lived workload credentials, retention and recovery coverage. [Cloud controls](security_and_cost.md)
 3. Triage remaining OS and bundled Java findings against vendor advisories and runtime exposure. Test base-image, Spark and connector changes together before operating unattended. Define monitoring, locking for independent writers, and a recovery exercise covering a failure between commits. [Testing and recovery](testing_report.md)
 4. Review screenshots and the private deliverables before approving any change to GitHub visibility or Power BI Service publication.
+
+### Power BI Desktop file release
+
+The report is delivered as [NYC PIPELINE.pbix](../powerbi/NYC%20PIPELINE.pbix). The 3,363,481-byte file passed archive integrity and embedded model inspection. The offline review matched the previous report's five pages and 56 visuals by page and visual type, all 14 Import table expressions, 16 active many-to-one relationships and all 28 DAX formulas. It also matched the packaged theme and map and reproduced both months' KPIs from the imported data. The PBIX contains cached Gold aggregates and cloud resource names. Credential and personal-information pattern checks found no matches in the inspected report definitions, semantic metadata and cached text. CI verifies PBIX archive integrity. Desktop refresh, DAX execution in Desktop and rendered interactions remain separate acceptance steps. [Desktop guide](power_bi_guide.md)

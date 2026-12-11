@@ -31,7 +31,8 @@ jobs:
       - run: python -m pip check
       - run: ruff check src tests dags powerbi
       - run: ruff format --check src tests dags powerbi
-      - run: python powerbi/validate_project.py
+      - name: Check PBIX archive integrity
+        run: unzip -tq 'powerbi/NYC PIPELINE.pbix'
       - run: pytest -q -m "not spark and not airflow"
 
   spark-dbt:
