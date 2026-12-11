@@ -1,8 +1,12 @@
 FROM taxi_processing AS pipeline
 FROM apache/airflow:slim-3.4.0-python3.12@sha256:2d3e42b9de0eca948b9a869817068fedcb8a8eac9827b1e6215de3329d59335f
 USER root
-RUN apt-get update \
-    && apt-get upgrade -y --no-install-recommends \
+# Apply Debian updates using the base image's signed Debian archives only.
+RUN apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/debian.sources \
+        -o Dir::Etc::sourceparts=- update \
+    && DEBIAN_FRONTEND=noninteractive apt-get \
+        -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/debian.sources \
+        -o Dir::Etc::sourceparts=- upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=pipeline /opt/java/openjdk /opt/java/openjdk
 COPY --from=pipeline /opt/taxi /opt/taxi
