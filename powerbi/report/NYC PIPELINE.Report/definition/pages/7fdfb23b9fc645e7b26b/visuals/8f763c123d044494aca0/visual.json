@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "8f763c123d044494aca0",
+  "position": {
+    "x": 402,
+    "y": 260,
+    "z": 5000,
+    "height": 145,
+    "width": 360,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Performance"
+                    }
+                  },
+                  "Property": "Recorded Fares"
+                }
+              },
+              "queryRef": "Performance.Recorded Fares",
+              "nativeQueryRef": "Recorded Fares"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

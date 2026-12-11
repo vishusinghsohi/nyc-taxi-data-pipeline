@@ -1,0 +1,67 @@
+table Routes
+	lineageTag: 0dd223fe-771a-41a8-a073-208411217d4a
+
+	measure 'Route Recorded Trips' = SUM(Routes[recorded_trips])
+		formatString: 0
+		lineageTag: 0c20d357-260a-427d-a648-eef1f8da2feb
+
+	column source_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 55d12091-9a3b-47f1-9c1b-056fd2be937a
+		summarizeBy: none
+		sourceColumn: source_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column pickup_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7d0ebd4f-f1e5-452e-bf36-cf0d61e28893
+		summarizeBy: none
+		sourceColumn: pickup_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column pickup_zone_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 5dc1c03d-796d-43a3-aa73-fd6a3e9b47b7
+		summarizeBy: none
+		sourceColumn: pickup_zone_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column dropoff_zone_key
+		dataType: int64
+		formatString: 0
+		lineageTag: de0d6f48-7e20-4fe5-ad12-aea6eb24603e
+		summarizeBy: none
+		sourceColumn: dropoff_zone_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column recorded_trips
+		dataType: int64
+		formatString: 0
+		lineageTag: 3f172168-47a7-4f43-9bd5-6fc77fa96ee1
+		summarizeBy: sum
+		sourceColumn: recorded_trips
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Routes = m
+		mode: import
+		source =
+				let
+				    Source = Gold{[Name="mart_origin_destination"]}[Data]
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

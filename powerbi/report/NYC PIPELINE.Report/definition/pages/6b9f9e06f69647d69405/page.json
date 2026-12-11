@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "6b9f9e06f69647d69405",
+  "displayName": "Data Quality and Pipeline Monitoring",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "pageBinding": {
+    "name": "ff5088a1361047aeb166",
+    "type": "Default",
+    "parameters": []
+  }
+}

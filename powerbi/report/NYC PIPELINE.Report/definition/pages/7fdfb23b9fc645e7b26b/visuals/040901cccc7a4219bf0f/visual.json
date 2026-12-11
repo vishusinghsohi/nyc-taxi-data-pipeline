@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "040901cccc7a4219bf0f",
+  "position": {
+    "x": 780,
+    "y": 260,
+    "z": 6000,
+    "height": 145,
+    "width": 360,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Performance"
+                    }
+                  },
+                  "Property": "Recorded Tips"
+                }
+              },
+              "queryRef": "Performance.Recorded Tips",
+              "nativeQueryRef": "Recorded Tips"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

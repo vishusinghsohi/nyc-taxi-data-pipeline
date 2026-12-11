@@ -1,6 +1,6 @@
 # NYC Taxi Demand Intelligence & Data Engineering Platform
 
-This project turns official NYC Yellow Taxi trip records into measures of recorded activity, geographic patterns, passenger charges and trip performance. It demonstrates monthly batch ingestion, distributed processing, warehouse modeling, operational recovery, and a Power BI semantic model. The first validation window is January and February 2024. [NYC Taxi and Limousine Commission data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
+This project uses official NYC Yellow Taxi trip records to help transportation analysts see when and where recorded trips concentrate, how trip characteristics vary, and how source quality affects the results. It implements monthly batch ingestion, PySpark processing, a BigQuery warehouse, dbt Core models, and a five-page Power BI project. The validation window is January and February 2024. [NYC Taxi and Limousine Commission data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
 
 ```mermaid
 flowchart LR
@@ -15,7 +15,7 @@ flowchart LR
     Airflow[Local Airflow] -. orchestrates .-> Spark
 ```
 
-Bronze retains exact source bytes. Spark assigns one technical identity per physical record and preserves signed fare corrections. Silver makes a complete month visible through a reconciled manifest. BigQuery and dbt rebuild the specified month and preserve adjacent partitions. The quality model differentiates source records, flagged rows, quarantine, demand counts and metric-specific eligibility.
+Bronze retains exact source bytes. PySpark assigns one technical identity per physical record and preserves signed fare corrections. Silver publishes a complete month through a manifest that records object generations and checksums. BigQuery staging replaces the selected partition, and dbt Core builds a trip fact, six dimensions and Gold marts. Airflow runs the same stages as the CLI. GitHub Actions defines Python, Spark, dbt, Docker, Airflow and security checks. [Star schema](docs/star_schema.md) · [Pipeline stages](docs/pipeline_workflow.md)
 
 ## Start locally
 
@@ -29,7 +29,9 @@ For the full cloud run, use the read-only ADC mount and bootstrap in [Cloud setu
 
 ## Verified results
 
-All 5,972,150 January and February source records reconciled through BigQuery Core. Gold counted 2,964,606 reportable January records and 3,007,511 in February. The 18:00 New York hour led both months, with 212,788 and 224,885 pickups. Recorded passenger charges totaled $79.46 million in January and $80.07 million in February. Those amounts include signed corrections in the eligible population. Trip data measures recorded activity and cannot quantify unmet demand, cruising, driver profit or dispatch impact.
+All 5,972,150 source records reconciled through BigQuery Core. Across both months, 5,972,117 records qualified for the trip analysis and recorded passenger charges totaled $159,529,175.22, including signed corrections. The 18:00 New York hour led both months. JFK Airport led January pickups and Midtown Center led February pickups. The data describes recorded rides and posted charges. Estimating unmet demand or driver earnings requires additional data. [Verified KPIs](docs/final_project_report.md)
+
+An exact comparison matched 2,964,624 January trip rows across independent Spark runs. A same-ID retry reused the original candidate in 1.999 seconds. The independently recalculated KPIs matched the saved Gold benchmark for 20 checks across both months. Forty regression tests passed across Windows and the Docker Spark and Airflow environments. [Idempotency](docs/idempotency_report.md) · [Recovery](docs/failure_recovery_report.md) · [Performance](docs/performance_report.md)
 
 | Topic | Read |
 |---|---|
@@ -37,7 +39,7 @@ All 5,972,150 January and February source records reconciled through BigQuery Co
 | Warehouse, lineage and recovery | [Architecture](docs/architecture.md) · [Star schema](docs/star_schema.md) · [Pipeline workflow](docs/pipeline_workflow.md) |
 | Quality, tests and performance | [Findings](docs/data_quality_findings.md) · [Rules](docs/data_quality_rules.md) · [Testing](docs/testing_report.md) · [Benchmarks](docs/performance_report.md) |
 | Access and costs | [Security and cost](docs/security_and_cost.md) · [Troubleshooting](docs/troubleshooting.md) |
-| Dashboard | [Power BI connection, measures and five-page layout](docs/power_bi_guide.md) |
+| Dashboard | [Five-page Power BI project](powerbi/report/) · [Desktop validation guide](docs/power_bi_guide.md) |
 | Learning and portfolio | [Record walkthrough](docs/learning_guide.md) · [Interview preparation](docs/interview_preparation.md) · [Implementation tracker](docs/implementation_tracker.md) · [Delivery report](docs/final_project_report.md) |
 
-Power BI report assembly and validation are pending. The repository includes the serving views, model instructions, measures, theme and official zone map converter. Two winter months provide a baseline for reliability and activity patterns. Additional seasons, revision handling and account-level alerts are future work.
+The Power BI definition passed offline structural validation. Desktop refresh, rendered screenshots and interactive checks remain pending. Treat the two winter months as a baseline. Live cloud replay with the hardened warehouse code, hosted CI, seasonal coverage and budget-alert review remain future work.

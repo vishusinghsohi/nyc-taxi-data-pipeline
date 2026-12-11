@@ -1,0 +1,63 @@
+relationship 439875a9-8c4e-af10-4cc3-8fe88aaccc58
+	fromColumn: Date.month_start
+	toColumn: Month.source_month
+
+relationship 89b0cfb8-79a0-995d-12f6-18e475046314
+	fromColumn: Quality.source_month
+	toColumn: Month.source_month
+
+relationship 75047ae5-e3b7-a7c9-856d-b9cc4ec1aa61
+	fromColumn: QualityRules.source_month
+	toColumn: Month.source_month
+
+relationship e91d6bde-cde8-d60e-7c37-75d336786d92
+	fromColumn: Performance.pickup_date
+	toColumn: Date.calendar_date
+
+relationship f80f5464-dbd2-89c3-a174-c8d5dbc2ebf9
+	fromColumn: Hourly.pickup_date
+	toColumn: Date.calendar_date
+
+relationship e6c6c1e6-605f-bd94-5237-30ab3654d793
+	fromColumn: ZoneDemand.pickup_date
+	toColumn: Date.calendar_date
+
+relationship c8fb2492-dfb4-8027-f26e-98eaa6a102b2
+	fromColumn: Routes.pickup_date
+	toColumn: Date.calendar_date
+
+relationship b9be4f5d-145d-b714-9c14-92fc5a1a36f6
+	fromColumn: Patterns.pickup_date
+	toColumn: Date.calendar_date
+
+relationship 976dfa07-d6a4-217a-e427-ff4bc3053a15
+	fromColumn: Performance.pickup_zone_key
+	toColumn: 'Pickup Zone'.zone_key
+
+relationship 03f06f2c-daa4-95d8-9f46-4a3d084202d4
+	fromColumn: Hourly.pickup_zone_key
+	toColumn: 'Pickup Zone'.zone_key
+
+relationship 4b7ceef1-0e5d-e5b1-935c-2e99b7191f86
+	fromColumn: Routes.pickup_zone_key
+	toColumn: 'Pickup Zone'.zone_key
+
+relationship 6e53f9b1-7a2f-02c6-25c8-abbc7927d022
+	fromColumn: Patterns.pickup_zone_key
+	toColumn: 'Pickup Zone'.zone_key
+
+relationship 45332dc0-fd55-ca5a-70c2-e5ee42b99202
+	fromColumn: Routes.dropoff_zone_key
+	toColumn: 'Drop-off Zone'.zone_key
+
+relationship cc8539e7-9840-e57e-3e0c-0933228a3891
+	fromColumn: ZoneDemand.zone_key
+	toColumn: 'Map Zone'.zone_key
+
+relationship 790b3934-340e-2d2c-c7ce-39cdca07d1db
+	fromColumn: Performance.payment_key
+	toColumn: Payment.payment_key
+
+relationship 593d4d86-32f3-28c0-9ac4-e63690abe336
+	fromColumn: Hourly.pickup_hour
+	toColumn: Time.time_key

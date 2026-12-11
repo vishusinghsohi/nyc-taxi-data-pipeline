@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "e03e61508f5445a5a1ac",
+  "position": {
+    "x": 1124,
+    "y": 425,
+    "z": 8000,
+    "height": 145,
+    "width": 772,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Quality"
+                    }
+                  },
+                  "Property": "Missing Passenger Count"
+                }
+              },
+              "queryRef": "Quality.Missing Passenger Count",
+              "nativeQueryRef": "Missing Passenger Count"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

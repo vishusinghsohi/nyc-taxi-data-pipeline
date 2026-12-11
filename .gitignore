@@ -19,6 +19,9 @@ __pycache__/
 /.config/gcloud/
 *.pbix
 *.pbit
+*.abf
+.pbi/
+*.parquet
 *credentials*.json
 *service-account*.json
 application_default_credentials.json

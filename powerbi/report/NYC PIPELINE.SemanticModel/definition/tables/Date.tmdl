@@ -1,0 +1,124 @@
+table Date
+	lineageTag: 9104c203-5515-4ff2-8bd8-c930d8932318
+	dataCategory: Time
+
+	column date_key
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b11c8c68-bc2b-49b5-9709-503335a41da4
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column calendar_date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 69b908fa-c6a6-4ba9-8e2b-9ae151d21859
+		summarizeBy: none
+		sourceColumn: calendar_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d7799b90-4d19-4d72-a097-880886a4e3c0
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: bd7dc790-0976-4421-aced-bce7a33a7a64
+		summarizeBy: sum
+		sourceColumn: calendar_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: b951e67d-7e31-4dba-bcca-afc37ce16ddc
+		summarizeBy: sum
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: 2f79a3a3-793c-4bb2-822d-67c3917ab723
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 5429476c-5d15-4479-89c2-e57a0bc9ddc8
+		summarizeBy: sum
+		sourceColumn: weekday_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_name
+		dataType: string
+		lineageTag: 042eae33-18e3-4b3c-abc1-57fb70b19956
+		summarizeBy: none
+		sourceColumn: weekday_name
+		sortByColumn: weekday_number
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 21cf1589-fee6-4bc0-8ccc-bbc8f10229d4
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Year, month and daily taxi activity hierarchy
+	///
+	hierarchy 'Date Hierarchy'
+		lineageTag: 388af3b1-cc65-48dc-869a-a916c8634c14
+
+		level calendar_year
+			lineageTag: 1ed896ed-04b8-4032-ab90-775f2835a5a9
+			column: calendar_year
+
+		level year_month
+			lineageTag: f0c1d8a5-7133-4c4d-ab8d-db3902a3262f
+			column: year_month
+
+		level calendar_date
+			lineageTag: ec6801cb-ae40-45e3-9d10-01c9ebba124c
+			column: calendar_date
+
+		changedProperty = IsHidden
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Gold{[Name="pbi_date"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"calendar_date", type date}, {"month_start", type date}, {"weekday_number", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table

@@ -20,5 +20,11 @@ The Windows host had 12 logical CPUs and 7.72 GiB of RAM. Docker Desktop reporte
 | February Gold benchmark | 3,937,206 bytes estimated, 41,943,040 bytes billed, 1.032 s execution |
 | February elapsed time from successful config initialization to the report timestamp | 660.361 s |
 | February Airflow DAG elapsed time including first-attempt failure, retry delay and scheduler overhead | 1,026.477 s |
+| January local existing report and post-change same-ID retry | 274.659 s report elapsed, 1.999 s retry wall clock |
+| Fresh January run after startup recovery | 534.317 s wall, 513.664 s Spark processing, 530.13 JVM CPU s |
+| January independent Raw-to-Silver and two-candidate comparison | 328.889 s wall |
+| February independent Raw-to-Silver comparison | 361.662 s wall during the January Spark run |
 
 January wrote 408,507,348 bytes and February wrote 414,210,902 bytes of trip Parquet, each across 12 shards. Both also produced small audit, quarantine and reference files. The verified data occupies about 0.86 GiB in GCS Bronze and Silver, and BigQuery table metadata reported 6.11 GiB. January stages were interrupted across sessions while debugging. The original January run ID therefore has elapsed wall time that includes the gaps between attempts. Neither cache inspection nor verification of an existing Bronze object required a full transfer. Spark event logs support follow-up stage analysis, and CPU time sums the activity of its JVM threads.
+
+The January cloud audit records 214,917.315 seconds elapsed across recovery sessions. Its final stage-duration sum was 181.075 seconds, and the original cloud Spark attempt alone recorded 631.737 processing seconds. Some completed stage timings were overwritten by later retries, so active processing across all sessions cannot be reconstructed exactly. [Idempotency timings](idempotency_report.md)

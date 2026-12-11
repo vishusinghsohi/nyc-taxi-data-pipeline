@@ -14,6 +14,7 @@ env:
 jobs:
   python:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -24,12 +25,15 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip check
       - run: ruff check src tests dags powerbi
       - run: ruff format --check src tests dags powerbi
+      - run: python powerbi/validate_project.py
       - run: pytest -q -m "not spark and not airflow"
 
   spark-dbt:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
         with:
@@ -46,11 +50,13 @@ jobs:
           distribution: temurin
           java-version: "17"
       - run: python -m pip install -r requirements-pipeline.txt pytest==9.2.0
+      - run: python -m pip check
       - run: pytest -q -m "not airflow"
       - run: dbt parse --project-dir dbt --profiles-dir dbt --no-partial-parse
 
   containers-airflow:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
@@ -58,6 +64,7 @@ jobs:
       - run: docker compose --profile jobs config --quiet
       - run: docker compose --profile jobs build ingestion processing airflow
       - run: docker compose run --rm --no-deps ingestion python -m src.ingest_data --help
+      - run: docker compose run --rm --no-deps processing python -m src.pipeline --help
       - run: |
           docker run --rm --entrypoint bash \
             -v "$PWD/tests:/app/tests:ro" -v "$PWD/dags:/app/dags:ro" \
@@ -67,6 +74,7 @@ jobs:
 
   security:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:

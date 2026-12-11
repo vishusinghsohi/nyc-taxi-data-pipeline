@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "1fa0daf542fe4c64804c",
+  "position": {
+    "x": 1536,
+    "y": 260,
+    "z": 8000,
+    "height": 145,
+    "width": 360,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Performance"
+                    }
+                  },
+                  "Property": "Negative Fare Records"
+                }
+              },
+              "queryRef": "Performance.Negative Fare Records",
+              "nativeQueryRef": "Negative Fare Records"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
