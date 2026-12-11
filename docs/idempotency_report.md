@@ -30,6 +30,8 @@ The January cloud report spans about 59 hours and 42 minutes. Individual stages 
 
 Local evidence is under `.runtime/idempotency`, `.runtime/reconciliation` and `.runtime/acceptance`. The preserved checkpoint contains `candidate-before.json`, `report-before.json`, `execution.log` and `summary.json`. The independent January directory retains the failed startup and successful retry logs and separate wall-clock records.
 
+The retained Bronze generation and input digests are recorded per month in `.runtime/reconciliation/retained-cloud-manifests.json`. The January upload log lists 15 Silver shards. All 15 names, sizes and generations matched committed manifest entries. This comparison covers logged uploads and cannot establish a complete inventory of unreferenced objects.
+
 ## Warehouse and audit guarantees
 
 The staging checkpoint stores the destination, revision, table ETag and modification timestamp after reconciliation. A matching receipt can survive expired job metadata. A distinct run or changed table version derives a new deterministic job ID, and a lost receipt can safely repeat an atomic `WRITE_TRUNCATE` on the same partition. Table metadata covers the whole table, so activity in another month can force a conservative reload of the selected month. Zones are a shared reference table. The staging, Core and Gold writes are separate commits. Use one cloud writer for the same data namespace, including when working outside Airflow. [BigQuery write retry semantics](https://docs.cloud.google.com/bigquery/docs/reliability-intro) · [BigQuery job metadata retention](https://docs.cloud.google.com/bigquery/docs/information-schema-jobs)

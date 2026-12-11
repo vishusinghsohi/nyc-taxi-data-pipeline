@@ -16,7 +16,7 @@
 | 10.10 Power BI project | PASS OFFLINE | The provided reports and model are portable in `powerbi/report/`. Static checks passed for five pages, 14 tables, 16 relationships, 28 measures, synced slicers and the 263-zone Shape Map. |
 | Power BI Desktop and Service | BLOCKED | Power BI Desktop could not launch here. Finish Import refresh, rendering, interaction checks and timings using the [Power BI guide](power_bi_guide.md). Service publishing requires authorization. |
 | GitHub Actions workflow | VERIFIED | Local actionlint, test suites, builds, dbt parse, dependency audit and Gitleaks ran. |
-| Hosted GitHub Actions run and publication | BLOCKED | No GitHub remote is configured. The commits are local. |
+| Hosted GitHub Actions and private publication | PASS | Published a release checkout with GitHub noreply author metadata. Python, Spark/dbt, containers/Airflow and security all passed on the hosted implementation commit. [Workflow run](https://github.com/vishusinghsohi/nyc-taxi-data-pipeline/actions/runs/48687787984) |
 | Billing budget visibility | BLOCKED | Billing is enabled. The Budget API returned `SERVICE_DISABLED`, so existing alerts could not be confirmed. |
 | 10.11 Deployment assessment | COMPLETE | See the release decisions and pending live checks. [Delivery report](final_project_report.md) |
 | 11 Documentation and portfolio | COMPLETE LOCALLY | Setup, lineage, quality, idempotency, recovery, performance, security, troubleshooting, learning, interview guides and resume bullets are included. |

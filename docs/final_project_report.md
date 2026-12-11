@@ -23,7 +23,7 @@ Both months reconciled after the February incremental build. The fact held 5,972
 
 ## Verification and resource use
 
-The current regression suite passed 40 tests across Windows, Spark and Airflow. The retained baseline has 196 successes across regression tests, cloud integrity checks, dbt and KPI checks, including 66 warehouse dbt data tests. Adding the 12 saved same-ID checks and the 20 new independent KPI comparisons gives 268 successful test and check executions across these reported suites. The total includes separate executions against different versions, and excludes supporting build, lint, hash and static report checks. [Testing report](testing_report.md) · [Idempotency report](idempotency_report.md)
+The current regression suite passed 40 tests across Windows, Spark and Airflow. Hosted CI passed all four jobs and recorded 66 pytest passes across overlapping suites. The retained baseline has 196 successes across regression tests, cloud integrity, dbt and KPI checks, including 66 warehouse dbt data tests. Adding the 12 saved same-ID checks and 20 new independent KPI comparisons gives 334 successful test and check executions across these reported suites. The sum counts repeated executions across versions and environments. It excludes build, lint, hash and offline report checks. [Testing report](testing_report.md) · [Idempotency report](idempotency_report.md) · [Hosted CI](https://github.com/vishusinghsohi/nyc-taxi-data-pipeline/actions/runs/48687787984)
 
 February took 17 min 6 s from the initial Airflow run start through success, including the retry and scheduler overhead. Spark processing recorded 239.095 s, Silver publication recorded 149.149 s, the BigQuery trip load took 5.176 s of service time, and the benchmark query took 1.032 s. The two processed months occupy about 0.86 GiB in Bronze and Silver and 6.11 GiB of reported BigQuery table data. [Benchmarks](performance_report.md) · [Security and cost](security_and_cost.md)
 
@@ -47,7 +47,7 @@ The local commit history starts with `b6d2c83` for ingestion and `5dde972` for t
 | Cloud batch processing | CONDITIONAL | The historical two-month pipeline and data checks passed. Replay the changed warehouse checkpoint and audit paths before relying on them in cloud operations. |
 | Automated orchestration | PASS for local operation | DAG dependencies, two retries, one active run, no catchup and a three-month lag verified. Unattended cloud activation and operating controls remain pending. |
 | Business intelligence | PASS for offline model, BLOCKED for release | The portable PBIP preserves the five pages and adds the packaged Shape Map. Desktop refresh, values, visual interactions, analysis timings and screenshots still need verification. |
-| Recruiter portfolio | PASS for local review | Architecture, working pipeline, reproducible evidence and an editable report project are available. Hosted CI and a shareable repository await a configured remote and publication approval. |
+| Recruiter portfolio | PASS for private review | Architecture, working pipeline, editable report and hosted CI evidence are available in the approved private repository. Recruiter access can be granted separately. [Private repository](https://github.com/vishusinghsohi/nyc-taxi-data-pipeline) |
 | General production | BLOCKED | Requires changed-path cloud verification, current least-privilege and billing review, monitoring and recovery exercises, and production operating ownership. |
 
 [Power BI setup and acceptance](power_bi_guide.md) · [Component statuses](implementation_tracker.md)
