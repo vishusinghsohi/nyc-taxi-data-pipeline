@@ -31,7 +31,7 @@ For the full cloud run, use the read-only ADC mount and bootstrap in [Cloud setu
 
 All 5,972,150 source records reconciled through BigQuery Core. Across both months, 5,972,117 records qualified for the trip analysis and recorded passenger charges totaled $159,529,175.22, including signed corrections. The 18:00 New York hour led both months. JFK Airport led January pickups and Midtown Center led February pickups. The data describes recorded rides and posted charges. Estimating unmet demand or driver earnings requires additional data. [Verified KPIs](docs/final_project_report.md)
 
-An exact comparison matched 2,964,624 January trip rows across independent Spark runs. A same-ID retry reused the original candidate in 1.999 seconds. The independently recalculated KPIs matched the saved Gold benchmark for 20 checks across both months. Forty regression tests passed across Windows and the Docker Spark and Airflow environments. [Idempotency](docs/idempotency_report.md) · [Recovery](docs/failure_recovery_report.md) · [Performance](docs/performance_report.md)
+An exact comparison matched 2,964,624 January trip rows across independent Spark runs. A same-ID retry reused the original candidate in 1.999 seconds. The independently recalculated KPIs matched the saved Gold benchmark for 20 checks across both months. Forty regression tests passed across Windows and the Docker Spark and Airflow environments. [Idempotency](docs/testing_report.md#idempotency-verification) · [Recovery](docs/testing_report.md#failure-recovery-verification) · [Performance](docs/performance_report.md)
 
 | Topic | Read |
 |---|---|

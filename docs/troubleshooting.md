@@ -16,4 +16,4 @@
 | Gold refreshed but audit failed | Inspect `report_pending.json`. After resolving the BigQuery error, rerun `generate_report` with the same month and ID. The pending payload preserves the original completion timestamp. |
 | Power BI refresh fails | Check the billing project, serving and underlying dataset permissions, and Gold model availability. The included import can use REST instead of the Storage API. |
 
-See the [failure recovery report](failure_recovery_report.md) for evidence and measured timings.
+See the [failure recovery report](testing_report.md#failure-recovery-verification) for evidence and measured timings.
