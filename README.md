@@ -41,6 +41,26 @@ Bronze retains exact source bytes. PySpark assigns one technical identity per ph
 
 The five pages have been visually reviewed using supplied Desktop screenshots. Monthly execution metrics currently repeat combined totals; this visual requires a filter-context correction. The negative fare record count also needs non-currency formatting. These are outstanding report issues, not evidence of a warehouse reconciliation failure. Interactive acceptance remains pending.
 
+### Executive Overview
+
+![Executive Overview dashboard](docs/images/executive-overview.webp)
+
+### Demand Intelligence
+
+![Demand Intelligence dashboard](docs/images/demand-intelligence.webp)
+
+### Geographic Analysis
+
+![Geographic Analysis dashboard](docs/images/geographic-analysis.webp)
+
+### Revenue and Trip Performance
+
+![Revenue and Trip Performance dashboard](docs/images/revenue-trip-performance.webp)
+
+### Data Quality and Pipeline Monitoring
+
+![Data Quality and Pipeline Monitoring dashboard](docs/images/data-quality-monitoring.webp)
+
 ## Start locally
 
 ```powershell
@@ -70,7 +90,7 @@ The live cloud replay exercised BigQuery checkpoint reuse, stale receipt recover
 
 All four hosted CI jobs passed on `1b2aff5`, including the Docker builds, Airflow test, image scans, Python dependency audit and secret scan. Image scan findings and the operating requirements are in the [security and cost review](docs/security_and_cost.md). [Hosted CI run](https://github.com/vishusinghsohi/nyc-taxi-data-pipeline/actions/runs/48873077394)
 
-The editable PBIX contains all five pages and 56 visuals. Offline inspection verified 14 Import tables, 16 relationships, 28 DAX formulas and the January–February cached KPIs. CI checks the PBIX archive integrity. A Desktop refresh, interactive tests and dashboard screenshots still require the [Desktop acceptance checklist](docs/power_bi_guide.md#phase-12-manual-desktop-checklist). The two winter months provide a seasonal baseline. Budget-alert verification, least-privilege workload access and image vulnerability remediation remain open for production use. [Security and cost](docs/security_and_cost.md)
+The editable PBIX contains all five pages and 56 visuals. Offline inspection verified 14 Import tables, 16 relationships, 28 DAX formulas and the January–February cached KPIs. CI checks the PBIX archive integrity. Dashboard screenshots are available above. A Desktop refresh and interactive tests still require the [Desktop acceptance checklist](docs/power_bi_guide.md#phase-12-manual-desktop-checklist). The two winter months provide a seasonal baseline. Budget-alert verification, least-privilege workload access and image vulnerability remediation remain open for production use. [Security and cost](docs/security_and_cost.md)
 
 ## Project scope
 
