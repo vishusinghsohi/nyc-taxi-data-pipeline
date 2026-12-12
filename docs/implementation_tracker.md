@@ -1,5 +1,7 @@
 # Implementation tracker
 
+**December 11, 2026 · Halifax** — Private review only. The [security and cost review](final_project_report.md#security-and-cost-review) records the evidence, open risks and release decision. Public release requires security sign-off and explicit owner approval.
+
 | Component | Status | Evidence or remaining step |
 |---|---|---|
 | Repository audit and original exploration | VERIFIED | Baseline inventory, existing January pandas output and raw file metadata checked. |
@@ -13,11 +15,13 @@
 | 10.5 Idempotency | PASS | Live GCS manifest reuse, January same-ID and different-ID load handling, February before/after, and audit MERGE uniqueness passed in Phase 12. |
 | 10.6 Recovery | PASS | The isolated live replay recovered from a stale BigQuery receipt. An injected incomplete stage left the real audit timestamp unchanged. Earlier local Spark and Airflow recovery evidence remains in the testing report. |
 | 10.7 Independent reconciliation | PASS | Local and live BigQuery checks reconciled 5,972,150 records. Phase 12 matched all staging and Core trip content and payment keys in both namespaces. |
-| 10.10 Power BI Desktop file | PASS OFFLINE | `powerbi/NYC PIPELINE.pbix` contains five pages, 56 visuals, 14 Import tables, 16 relationships, 28 measures, synced month slicers and the 263-zone Shape Map. Embedded metadata and both months' cached KPIs were checked offline. |
-| Power BI Desktop and Service | BLOCKED | Desktop launched, but its window was unavailable to the automation layer. Use the [Power BI acceptance checklist](power_bi_guide.md#phase-12-manual-desktop-checklist) for Import refresh, rendering, interactions, timings and screenshots. Service publishing requires authorization. |
-| GitHub Actions workflow | VERIFIED | Local actionlint, test suites, builds, dbt parse, dependency audit and Gitleaks ran. |
-| Hosted GitHub Actions and private publication | PASS | Published with GitHub noreply metadata. Python, Spark/dbt, containers/Airflow and security all passed on Phase 12 implementation commit `1b2aff5`. [Workflow run](https://github.com/vishusinghsohi/nyc-taxi-data-pipeline/actions/runs/48873077394) |
-| Billing budget visibility | BLOCKED | Billing is enabled. The Budget API returned `SERVICE_DISABLED`, so existing alerts could not be confirmed. |
+| 10.8 Private GitHub release and CI | PASS | [Run 48902146106](https://github.com/vishusinghsohi/nyc-taxi-data-pipeline/actions/runs/48902146106) passed all four jobs on [`65fc79c`](https://github.com/vishusinghsohi/nyc-taxi-data-pipeline/commit/65fc79c00a562ec6f6701d9b0489bee9feeada71), including PBIX integrity. The [release review](final_project_report.md#private-release-evidence) separates the tested commit from the documentation update. |
+| 10.9 Access and data protection | REVIEWED WITH GAPS | One direct project owner, eight dataset access lists and 64 table or view policies inspected. No direct public grants found in that scope. Least privilege and storage recovery remain open. [Access evidence](final_project_report.md#access-and-recovery) |
+| 10.9 Budget and cost exposure | COVERAGE GAP | The console showed a monthly CA$1 Cloud Run cap with 50%, 80% and 100% alerts. BigQuery and Cloud Storage lack confirmed coverage. All 32 temporary objects have expiries. [Cost evidence](final_project_report.md#billing-and-cost-exposure) |
+| 10.9 Software security and monitoring | OPEN RISKS | Hosted dependency and secret checks passed. Critical and High image findings remain. The project returned zero monitoring policies and notification channels. [Triage and controls](final_project_report.md#container-triage) |
+| 10.10 Power BI file | PASS OFFLINE | [Published PBIX](../powerbi/NYC%20PIPELINE.pbix) downloaded and hashed. Five pages, 56 visuals, 14 imports, 16 relationships, 28 measures and 28 cached KPI comparisons verified. [File evidence](final_project_report.md#private-release-evidence) |
+| Power BI Desktop and Service | PENDING | No interactive validation in this review. Use the [Desktop checklist](power_bi_guide.md#phase-12-manual-desktop-checklist) for approved refresh, rendering, interactions, timings and screenshots. Service publication requires separate approval. |
 | 10.11 Deployment assessment | COMPLETE | See the release decisions and pending live checks. [Delivery report](final_project_report.md) |
-| 11 Documentation and portfolio | COMPLETE LOCALLY | Setup, lineage, quality, idempotency, recovery, performance, security, troubleshooting, learning, interview guides and resume bullets are included. |
-| 12 Final acceptance and private release | PARTIALLY COMPLETE | Cloud replay and reconciliation passed. Private release and security evidence are in the [Phase 12 report](final_project_report.md#phase-12-final-cloud-and-portfolio-acceptance). Desktop validation, budget alerts and production operating controls remain open. |
+| 11 Documentation and portfolio | COMPLETE FOR PRIVATE REVIEW | Setup, lineage, quality, recovery, benchmarks, troubleshooting, interview guides and resume bullets are included. The [delivery report](final_project_report.md) records the latest review. |
+| 12 Final acceptance | PARTIALLY COMPLETE | [Cloud replay and reconciliation](final_project_report.md#phase-12-final-cloud-and-portfolio-acceptance) passed. Desktop acceptance and production controls remain open. |
+| Public release | ON HOLD | Keep GitHub private. Review resource identifiers and cached aggregates, close or explicitly accept the security findings, then obtain the owner's separate public-release approval. |
