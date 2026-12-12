@@ -17,6 +17,30 @@ flowchart LR
 
 Bronze retains exact source bytes. PySpark assigns one technical identity per physical record and preserves signed fare corrections. Silver publishes a complete month through a manifest that records object generations and checksums. BigQuery staging replaces the selected partition, and dbt Core builds a trip fact, six dimensions and Gold marts. Airflow runs the same stages as the CLI. GitHub Actions defines Python, Spark, dbt, Docker, Airflow and security checks. [Star schema](docs/star_schema.md) · [Pipeline stages](docs/pipeline_workflow.md)
 
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Ingestion | Python, Docker |
+| Data lake | Google Cloud Storage (Bronze and Silver) |
+| Processing | PySpark |
+| Warehouse and modeling | BigQuery, SQL, dbt Core |
+| Orchestration | Apache Airflow |
+| Analytics | Power BI Desktop |
+| CI and security | GitHub Actions, dependency and image scans |
+
+## Dashboard walkthrough
+
+| Page | Analytical purpose |
+|---|---|
+| Executive Overview | Recorded trips, charges and daily trends |
+| Demand Intelligence | Hourly and weekday pickup patterns |
+| Geographic Analysis | Taxi zones and origin–destination flows |
+| Revenue and Trip Performance | Recorded fares, charges and trip characteristics |
+| Data Quality and Pipeline Monitoring | Quality rules and execution metrics |
+
+The five pages have been visually reviewed using supplied Desktop screenshots. Monthly execution metrics currently repeat combined totals; this visual requires a filter-context correction. The negative fare record count also needs non-currency formatting. These are outstanding report issues, not evidence of a warehouse reconciliation failure. Interactive acceptance remains pending.
+
 ## Start locally
 
 ```powershell
@@ -47,3 +71,7 @@ The live cloud replay exercised BigQuery checkpoint reuse, stale receipt recover
 All four hosted CI jobs passed on `1b2aff5`, including the Docker builds, Airflow test, image scans, Python dependency audit and secret scan. Image scan findings and the operating requirements are in the [security and cost review](docs/security_and_cost.md). [Hosted CI run](https://github.com/vishusinghsohi/nyc-taxi-data-pipeline/actions/runs/48873077394)
 
 The editable PBIX contains all five pages and 56 visuals. Offline inspection verified 14 Import tables, 16 relationships, 28 DAX formulas and the January–February cached KPIs. CI checks the PBIX archive integrity. A Desktop refresh, interactive tests and dashboard screenshots still require the [Desktop acceptance checklist](docs/power_bi_guide.md#phase-12-manual-desktop-checklist). The two winter months provide a seasonal baseline. Budget-alert verification, least-privilege workload access and image vulnerability remediation remain open for production use. [Security and cost](docs/security_and_cost.md)
+
+## Project scope
+
+The development scope is frozen at advanced data engineering and business intelligence. AI and ML are outside this project's scope. The remaining work is report acceptance, portfolio presentation and production-readiness review.
